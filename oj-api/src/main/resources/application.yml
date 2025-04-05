@@ -57,6 +57,9 @@ knife4j:
     enable-host-text: "localhost:8101"
 
 codesandbox:
-   type: remote
+   type: thirdParty
   # 改为local后就是访问本地沙箱
 #  type: local
+judge0:
+   host: judge0-ce.p.rapidapi.com
+   sk: e5522deb51msh23abb203f21a9a8p148cf0jsnefc86a44fc50

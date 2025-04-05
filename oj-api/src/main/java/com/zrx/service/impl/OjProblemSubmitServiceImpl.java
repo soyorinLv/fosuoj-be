@@ -2,6 +2,7 @@ package com.zrx.service.impl;
 
 import com.google.common.collect.Lists;
 import com.mybatisflex.core.paginate.Page;
+import com.mybatisflex.core.query.QueryMethods;
 import com.mybatisflex.core.query.QueryWrapper;
 import com.mybatisflex.core.util.StringUtil;
 import com.mybatisflex.spring.service.impl.ServiceImpl;
@@ -18,8 +19,14 @@ import com.zrx.model.dto.problemSubmit.OjProblemSubmitVo;
 import com.zrx.model.dto.problemSubmit.ProblemSubmitAddRequest;
 import com.zrx.model.entity.OjProblem;
 import com.zrx.model.entity.OjProblemSubmit;
+import com.zrx.model.entity.table.OjProblemSubmitTableDef;
+import com.zrx.model.vo.TopSubmitterVo;
 import com.zrx.service.OjProblemSubmitService;
+import com.zrx.sys.mapper.SysUserMapper;
+import com.zrx.sys.mapstruct.SysUserMap;
 import com.zrx.sys.model.entity.SysUser;
+import com.zrx.sys.model.vo.SysUserSimpleResponse;
+import com.zrx.sys.service.SysUserService;
 import jakarta.annotation.Resource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -27,9 +34,15 @@ import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import static cn.hutool.core.collection.CollStreamUtil.groupBy;
+import static com.mybatisflex.core.query.QueryMethods.*;
+
 import java.util.List;
 
+import static com.mybatisflex.core.row.Db.selectCountByQuery;
 import static com.zrx.model.entity.table.OjProblemSubmitTableDef.OJ_PROBLEM_SUBMIT;
+import static com.zrx.sys.model.entity.table.SysUserTableDef.SYS_USER;
+import static org.springframework.data.domain.Sort.Order.desc;
 
 @Service
 public class OjProblemSubmitServiceImpl extends ServiceImpl<OjProblemSubmitMapper, OjProblemSubmit>
@@ -46,6 +59,10 @@ public class OjProblemSubmitServiceImpl extends ServiceImpl<OjProblemSubmitMappe
 
 	@Resource
 	private ProblemSubmitConverter problemSubmitConverter;
+	@Resource
+	private OjProblemSubmitMapper ojProblemSubmitMapper;
+
+
 
 	// @Autowired
 	// private OjMessageProducer ojMessageProducer;
@@ -133,7 +150,7 @@ public class OjProblemSubmitServiceImpl extends ServiceImpl<OjProblemSubmitMappe
 	/**
 	 * set 代码执行状态
 	 */
-	private void setCodeStatus(List<OjProblemSubmitVo> voList) {
+	public void setCodeStatus(List<OjProblemSubmitVo> voList) {
 		voList.forEach(item -> {
 			ProblemJudgeResultEnum anEnum = ProblemJudgeResultEnum.getEnum(Integer.valueOf(item.getCodeStatus()));
 			if (anEnum != null) {
@@ -142,7 +159,13 @@ public class OjProblemSubmitServiceImpl extends ServiceImpl<OjProblemSubmitMappe
 		});
 	}
 
-	private void setStatus(List<OjProblemSubmitVo> voList) {
+    @Override
+    public List<TopSubmitterVo> getHotUserTop3() {
+		//查询top10提交数的用户nickname和图片地址
+		return ojProblemSubmitMapper.findTop3Submitters();
+	}
+
+    public void setStatus(List<OjProblemSubmitVo> voList) {
 		voList.forEach(item -> {
 			ProblemSubmitStatusEnum anEnum = ProblemSubmitStatusEnum.getEnum(Integer.valueOf(item.getStatus()));
 			if (anEnum != null) {

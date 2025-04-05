@@ -2,7 +2,11 @@ package com.zrx.execudeCode;
 
 import com.zrx.codesandbox.CodeSandBox;
 import com.zrx.codesandbox.LocalCodeSandbox;
+import com.zrx.exception.BusinessException;
 import com.zrx.remote.RemoteCodeSandbox;
+import com.zrx.thirdParty.ThirdPartyCodeSandBox;
+
+import static com.zrx.reuslt.ResultCode.NOT_FOUND;
 
 public class CodeSandboxManager {
 
@@ -13,8 +17,11 @@ public class CodeSandboxManager {
 		else if (type.equals("local")) {
 			return new LocalCodeSandbox();
 		}
+		else if(type.equals("thirdParty")){
+			return new ThirdPartyCodeSandBox();
+		}
 		else {
-			return new RemoteCodeSandbox();
+			throw new BusinessException(NOT_FOUND);
 		}
 	}
 

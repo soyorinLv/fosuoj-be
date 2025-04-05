@@ -127,7 +127,7 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
 		StpUtil.logout(user.getId());
 		String loginId = String.valueOf(user.getId());
 		StpUtil.login(loginId);
-		// 存储已经登录的用户信息
+		// 存储已经登录的用户信息 如果集成了redis，会自动将token存到redis
 		StpUtil.getSession().set(loginId, user);
 		return new LoginResponse(StpUtil.getTokenInfo().getTokenValue(), loginId);
 	}

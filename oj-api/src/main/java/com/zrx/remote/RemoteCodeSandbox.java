@@ -48,7 +48,7 @@ public class RemoteCodeSandbox implements CodeSandBox {
 		String responseStr = null;
 		try {
 			System.out.println("这是远程接口调用");
-			String url = "http://118.24.87.165:8091/executeCode";
+			String url = "http://192.168.70.130:8102/api/codeSandBox/run";
 			String json = JSONUtil.toJsonStr(executeCodeRequest);
 			responseStr = HttpUtil.createPost(url)
 				.header(AUTH_REQUEST_HEADER, AUTH_REQUSET_SECRET)
@@ -62,7 +62,10 @@ public class RemoteCodeSandbox implements CodeSandBox {
 		catch (Exception e) {
 			e.printStackTrace();
 		}
-		return JSONUtil.toBean(responseStr, ExecuteCodeResponse.class);
+		ExecuteCodeResponse executeCodeResponse = JSONUtil.toBean(responseStr, ExecuteCodeResponse.class);
+		if (executeCodeResponse.getStatus().equals(500))
+            throw new BusinessException("executeCode remoteSandbox is error");
+        return executeCodeResponse;
 	}
 
 }

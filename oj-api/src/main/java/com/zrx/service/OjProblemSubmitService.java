@@ -7,7 +7,11 @@ import com.zrx.model.dto.problemSubmit.OjProblemSubmitQueryRequest;
 import com.zrx.model.dto.problemSubmit.OjProblemSubmitVo;
 import com.zrx.model.dto.problemSubmit.ProblemSubmitAddRequest;
 import com.zrx.model.entity.OjProblemSubmit;
+import com.zrx.model.vo.TopSubmitterVo;
 import com.zrx.sys.model.entity.SysUser;
+import com.zrx.sys.model.vo.SysUserSimpleResponse;
+
+import java.util.List;
 
 public interface OjProblemSubmitService extends IService<OjProblemSubmit> {
 
@@ -17,4 +21,9 @@ public interface OjProblemSubmitService extends IService<OjProblemSubmit> {
 
 	Page<OjProblemSubmitVo> pageInfoByUserId(Long id, OjProblemSubmitQueryRequest req, Paging paging);
 
+	void setStatus(List<OjProblemSubmitVo> voList);
+
+	void setCodeStatus(List<OjProblemSubmitVo> voList);
+
+    List<TopSubmitterVo> getHotUserTop3();
 }

@@ -1,8 +1,10 @@
 package com.zrx.codesandbox.enums;
 
+import cn.hutool.core.collection.CollectionUtil;
 import org.apache.commons.lang3.ObjectUtils;
 
 import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -11,13 +13,13 @@ import java.util.stream.Collectors;
  */
 public enum QuestionExecuteResultEnum {
 
-	CompileFailure("编译失败", 0),
+	CompileFailure("编译失败", 6),
 
 	RunException("运行异常", 1),
 
-	ExecuteSuccess("执行成功", 2),
+	ExecuteSuccess("执行成功", 3),
 
-	OutOfTimeException("超时异常", 3);
+	OutOfTimeException("超时异常", 5);
 
 	private final String text;
 
@@ -41,9 +43,15 @@ public enum QuestionExecuteResultEnum {
 	 * @param value
 	 * @return
 	 */
+	private final static HashSet<Integer> RunTimeErrors= CollectionUtil.newHashSet(7,8,9,10,11,12);
+
 	public static QuestionExecuteResultEnum getEnumByValue(Integer value) {
 		if (ObjectUtils.isEmpty(value)) {
 			return null;
+		}
+		// 编译异常：
+		if(RunTimeErrors.contains(value)){
+			return RunException;
 		}
 		for (QuestionExecuteResultEnum anEnum : QuestionExecuteResultEnum.values()) {
 			if (anEnum.value == value) {

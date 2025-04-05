@@ -4,6 +4,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.ConfigurableApplicationContext;
+import org.springframework.context.annotation.ComponentScan;
+import org.springframework.context.annotation.FilterType;
 import org.springframework.core.env.Environment;
 
 import java.net.InetAddress;
@@ -16,6 +18,9 @@ import java.util.Optional;
  */
 @Slf4j
 @SpringBootApplication
+@ComponentScan(excludeFilters = {
+		@ComponentScan.Filter(type = FilterType.REGEX, pattern = "com\\.zrx\\.codesandbox\\.impl_pool\\.docker\\..*")
+})
 public class MainApplication {
 
 	public static void main(String[] args) throws UnknownHostException {

@@ -1,6 +1,8 @@
 package com.zrx.execudeCode.service;
 
+import cn.hutool.Hutool;
 import cn.hutool.json.JSONUtil;
+import com.google.common.collect.Lists;
 import com.zrx.codesandbox.CodeSandBox;
 import com.zrx.codesandbox.model.ExecuteCodeRequest;
 import com.zrx.codesandbox.model.ExecuteCodeResponse;
@@ -10,11 +12,15 @@ import com.zrx.execudeCode.CodeSandboxManager;
 import com.zrx.execudeCode.JudgeService;
 import com.zrx.judge.HandleJudgeTask;
 import com.zrx.mapper.OjProblemSubmitMapper;
+import com.zrx.mapstruct.ProblemSubmitConverter;
 import com.zrx.model.dto.problem.JudgeCase;
+import com.zrx.model.dto.problemSubmit.OjProblemSubmitVo;
 import com.zrx.model.entity.OjProblem;
 import com.zrx.model.entity.OjProblemSubmit;
 import com.zrx.model.judge.JudgeTask;
 import com.zrx.service.OjProblemService;
+import com.zrx.service.OjProblemSubmitService;
+import com.zrx.utils.SseEmitterManager;
 import jakarta.annotation.Resource;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -30,10 +36,14 @@ public class JudgeServiceImpl implements JudgeService {
 
 	@Resource
 	private OjProblemSubmitMapper submitMapper;
+	@Resource
+	private ProblemSubmitConverter problemSubmitConverter;
+	@Resource
+	private OjProblemSubmitService ojProblemSubmitService;
+
 
 	@Value("${codesandbox.type:remote}")
 	private String type;
-
 	@Override
 	public void doJudge(Long ojProblemSubmitId) throws Exception {
 
@@ -61,6 +71,14 @@ public class JudgeServiceImpl implements JudgeService {
 		if (!saveFlag) {
 			throw new Exception("代码提交保存失败");
 		}
+		//通过SSE 直接推送给前端
+		OjProblemSubmitVo vo = problemSubmitConverter.toVo(ojProblemSubmit);
+		List<OjProblemSubmitVo> voList = Lists.newArrayList(vo);
+		ojProblemSubmitService.setCodeStatus(voList);
+		ojProblemSubmitService.setStatus(voList);
+		String judgeResult = JSONUtil.toJsonStr(voList.get(0));
+		SseEmitterManager.sendMessage(ojProblemSubmit.getUserId()+":"+ojProblemSubmit.getQuestionId(),judgeResult);
+
 	}
 
 	private ExecuteCodeRequest getExecuteCodeRequest(OjProblemSubmit ojProblemSubmit, OjProblem ojProblem) {
